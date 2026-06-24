@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>12-Week Z2 Speed Program · Focus Movement</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #0a0f1e;
+    color: #e8f4f8;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+  }
+  .mono { font-family: 'Courier New', Courier, monospace; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(180deg, #0d1a35 0%, #0a0f1e 100%);
+    padding: 24px 16px 20px;
+  }
+  .header-eyebrow { font-family: monospace; font-size: 9px; color: #6b8a9a; letter-spacing: 3px; margin-bottom: 6px; }
+  .header-title { font-family: monospace; font-size: 22px; font-weight: 900; color: #00e5ff; letter-spacing: 1px; line-height: 1.1; margin-bottom: 10px; }
+  .header-sub { font-family: monospace; font-size: 11px; color: #6b8a9a; margin-bottom: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { border: 1px solid #ff3b30; color: #ff3b30; font-family: monospace; font-size: 10px; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px; }
+
+  /* MAIN */
+  .main { padding: 0 16px; }
+
+  /* CHART */
+  .chart-wrap { background: #0d1520; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .chart-label { font-family: monospace; font-size: 10px; color: #6b8a9a; letter-spacing: 2px; margin-bottom: 12px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .chart-pace { font-family: monospace; font-size: 10px; font-weight: bold; }
+  .chart-bar { width: 100%; border-radius: 4px 4px 0 0; }
+  .chart-wk { font-family: monospace; font-size: 9px; color: #6b8a9a; }
+
+  /* PHASES */
+  .phases { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .phase-card {
+    background: #111827; border: 1px solid #1e2a3a;
+    border-radius: 10px; padding: 10px; cursor: pointer; transition: border-color 0.2s;
+  }
+  .phase-card.active { background: rgba(255,255,255,0.05); }
+  .phase-eyebrow { font-family: monospace; font-size: 8px; letter-spacing: 1px; margin-bottom: 4px; }
+  .phase-name { font-weight: bold; font-size: 11px; color: #e8f4f8; margin-bottom: 4px; }
+  .phase-desc { font-family: monospace; font-size: 10px; color: #6b8a9a; line-height: 1.4; }
+
+  /* PHASE GOAL */
+  .phase-goal { background: #0d1520; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-family: monospace; }
+  .phase-goal-text { font-size: 12px; line-height: 1.6; }
+  .phase-goal-maf { font-size: 11px; color: #6b8a9a; margin-top: 6px; }
+
+  /* WEEK TABS */
+  .week-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .week-tab {
+    background: #111827; border: 1px solid #1e2a3a;
+    border-radius: 8px; padding: 8px; text-align: center; cursor: pointer;
+    font-family: monospace; font-size: 11px; font-weight: bold; color: #e8f4f8;
+    position: relative; transition: all 0.2s;
+  }
+  .week-tab.active { color: #000; }
+  .week-tab .maf-dot {
+    position: absolute; top: 4px; right: 4px;
+    width: 6px; height: 6px; border-radius: 50%; background: #ffd60a;
+  }
+
+  /* WEEK HEADER */
+  .week-header { font-family: monospace; font-size: 11px; color: #6b8a9a; letter-spacing: 2px; margin-bottom: 12px; }
+  .maf-badge { color: #ffd60a; margin-left: 8px; }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-bottom: 12px; }
+  .progress-meta { display: flex; justify-content: space-between; margin-bottom: 4px; font-family: monospace; font-size: 10px; color: #6b8a9a; }
+  .progress-track { background: #1e2a3a; border-radius: 4px; height: 4px; }
+  .progress-fill { border-radius: 4px; height: 4px; transition: width 0.3s; }
+
+  /* SESSION CARD */
+  .session-card {
+    background: #111827; border: 1px solid #1e2a3a;
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+    cursor: pointer; transition: all 0.2s; user-select: none;
+  }
+  .session-card.completed { opacity: 0.55; }
+  .session-card.open { border-color: var(--phase-color); }
+  .session-row { display: flex; align-items: center; gap: 10px; }
+  .day-badge {
+    font-family: monospace; font-size: 10px; font-weight: bold;
+    padding: 3px 7px; border-radius: 4px; letter-spacing: 1px;
+    min-width: 36px; text-align: center; flex-shrink: 0;
+  }
+  .session-info { flex: 1; }
+  .session-title { font-weight: bold; font-size: 15px; color: #e8f4f8; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .session-sub { color: #6b8a9a; font-size: 13px; }
+  .optional-badge { background: #1e2a3a; color: #6b8a9a; font-size: 9px; padding: 2px 6px; border-radius: 4px; font-family: monospace; letter-spacing: 1px; }
+  .benchmark-badge { background: #ffd60a; color: #000; font-size: 9px; padding: 2px 6px; border-radius: 4px; font-family: monospace; letter-spacing: 1px; font-weight: bold; }
+  .session-meta { color: #6b8a9a; font-size: 12px; margin-top: 2px; font-family: monospace; }
+  .hr-tag { color: #2e9fd4; }
+
+  /* CHECKBOX */
+  .checkbox {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid #1e2a3a; background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: all 0.2s;
+  }
+  .checkbox.checked { border-color: var(--phase-color); background: var(--phase-color); }
+  .checkbox-tick { color: #000; font-size: 14px; font-weight: bold; display: none; }
+  .checkbox.checked .checkbox-tick { display: block; }
+
+  /* SESSION DETAIL */
+  .session-detail { margin-top: 12px; }
+  .interval-grid { display: grid; grid-template-columns: 90px 1fr; gap: 6px 12px; font-family: monospace; font-size: 12px; margin-bottom: 10px; }
+  .ig-label { font-size: 10px; letter-spacing: 1px; }
+  .ig-val { color: #e8f4f8; }
+  .detail-badge { background: #0d1520; border-radius: 6px; padding: 8px 12px; font-family: monospace; font-size: 12px; color: #e8f4f8; margin-bottom: 8px; }
+  .why-box { background: #0a0f1a; border-radius: 6px; padding: 8px 12px; }
+  .why-label { color: #6b8a9a; font-size: 9px; letter-spacing: 2px; font-family: monospace; margin-bottom: 4px; }
+  .why-text { color: #6b8a9a; font-size: 12px; font-family: monospace; line-height: 1.5; }
+  .plain-detail { border-radius: 6px; padding: 10px 12px; font-family: monospace; font-size: 12px; color: #e8f4f8; line-height: 1.6; }
+
+  /* NON-NEGOTIABLES */
+  .nn-box { background: #0a0f1a; border: 1px solid #1e2a3a; border-radius: 10px; padding: 14px; margin-top: 16px; }
+  .nn-title { font-family: monospace; font-size: 9px; color: #6b8a9a; letter-spacing: 2px; margin-bottom: 12px; }
+  .nn-item { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+  .nn-dash { color: #ff3b30; font-size: 12px; margin-top: 1px; flex-shrink: 0; }
+  .nn-text { font-family: monospace; font-size: 12px; line-height: 1.5; }
+  .nn-key { color: #e8f4f8; font-weight: bold; }
+  .nn-val { color: #6b8a9a; }
+
+  /* SAVE STATUS */
+  .save-status { text-align: center; margin-top: 16px; font-family: monospace; font-size: 10px; color: #6b8a9a; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">FOCUS MOVEMENT RUN LAB · MATTHEW · SINGAPORE</div>
+  <div class="header-title">12-WEEK Z2 SPEED PROGRAM</div>
+  <div class="header-sub">MAX HR: 192 · Z2 TARGET: 115–134 BPM · GOAL: 7:30/km AT Z2</div>
+  <div class="tags">
+    <div class="tag">HR &gt; 134 = WALK</div>
+    <div class="tag">NASAL BREATHING ONLY IN Z2</div>
+    <div class="tag">6:00–6:30 AM</div>
+    <div class="tag">PACE IS IRRELEVANT IN Z2</div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Chart -->
+  <div class="chart-wrap">
+    <div class="chart-label">PROJECTED Z2 PACE PROGRESSION AT 132 BPM</div>
+    <div class="chart-bars">
+      <div class="chart-col">
+        <div class="chart-pace" style="color:#00e5ff">11:30</div>
+        <div class="chart-bar" style="height:32px;background:#00e5ff;opacity:0.7"></div>
+        <div class="chart-wk">Now</div>
+      </div>
+      <div class="chart-col">
+        <div class="chart-pace" style="color:#1aadcc">10:30</div>
+        <div class="chart-bar" style="height:48px;background:#1aadcc;opacity:0.75"></div>
+        <div class="chart-wk">Wk 4</div>
+      </div>
+      <div class="chart-col">
+        <div class="chart-pace" style="color:#0d8fa8">9:30</div>
+        <div class="chart-bar" style="height:64px;background:#0d8fa8;opacity:0.8"></div>
+        <div class="chart-wk">Wk 8</div>
+      </div>
+      <div class="chart-col">
+        <div class="chart-pace" style="color:#1aadaa">8:45</div>
+        <div class="chart-bar" style="height:78px;background:#1aadaa;opacity:0.85"></div>
+        <div class="chart-wk">Wk 12</div>
+      </div>
+      <div class="chart-col">
+        <div class="chart-pace" style="color:#39ff14">7:30</div>
+        <div class="chart-bar" style="height:96px;background:#39ff14"></div>
+        <div class="chart-wk">Mo 6</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase selector -->
+  <div class="phases" id="phaseSelector"></div>
+
+  <!-- Phase goal -->
+  <div class="phase-goal" id="phaseGoal"></div>
+
+  <!-- Week tabs -->
+  <div class="week-tabs" id="weekTabs"></div>
+
+  <!-- Week header -->
+  <div class="week-header" id="weekHeader"></div>
+
+  <!-- Progress bar -->
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span class="mono" style="font-size:10px;color:#6b8a9a">WEEK PROGRESS</span>
+      <span class="mono" id="progressCount" style="font-size:10px"></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- Sessions -->
+  <div id="sessions"></div>
+
+  <!-- Non-negotiables -->
+  <div class="nn-box">
+    <div class="nn-title">NON-NEGOTIABLES — EVERY WEEK</div>
+    <div class="nn-item"><div class="nn-dash">—</div><div class="nn-text"><span class="nn-key">HR &gt; 134 in Z2:</span> <span class="nn-val">Walk. Immediately. No exceptions.</span></div></div>
+    <div class="nn-item"><div class="nn-dash">—</div><div class="nn-text"><span class="nn-key">Singapore morning heat:</span> <span class="nn-val">6:00–6:30 AM start. Non-optional for true Z2.</span></div></div>
+    <div class="nn-item"><div class="nn-dash">—</div><div class="nn-text"><span class="nn-key">Nasal breathing check:</span> <span class="nn-val">Can't breathe through nose = too fast.</span></div></div>
+    <div class="nn-item"><div class="nn-dash">—</div><div class="nn-text"><span class="nn-key">Interval intensity:</span> <span class="nn-val">Hard reps must be HARD (175+ bpm). No gray zone.</span></div></div>
+    <div class="nn-item"><div class="nn-dash">—</div><div class="nn-text"><span class="nn-key">MAF test (Wks 4, 8, 12):</span> <span class="nn-val">Same time, same route, same 132 bpm cap. Your real data.</span></div></div>
+    <div class="nn-item"><div class="nn-dash">—</div><div class="nn-text"><span class="nn-key">Knee soreness:</span> <span class="nn-val">Swap any run for 40-min Z2 bike if knees flare. Same HR rules.</span></div></div>
+  </div>
+
+  <div class="save-status" id="saveStatus">✓ Progress saves automatically</div>
+</div>
+
+<script>
+const PHASES = [
+  { id:1, label:"AEROBIC SHOCK", weeks:"WK 1-4", desc:"Force true Z2 adaptation for the first time", color:"#00e5ff", goal:"Establish real Z2 baseline. Walk breaks every time HR > 134. No ego.", maf:"~11:00–12:00/km at 132 bpm", weekNums:[1,2,3,4] },
+  { id:2, label:"VOLUME BUILD", weeks:"WK 5-8", desc:"More stimulus, same strict HR discipline", color:"#39ff14", goal:"Extend duration, increase aerobic stimulus, first MAF test shows improvement.", maf:"~10:00–10:30/km at 132 bpm", weekNums:[5,6,7,8] },
+  { id:3, label:"CONSOLIDATION", weeks:"WK 9-12", desc:"Add race-specific work. Z2 pace approaching target.", color:"#ff6b2b", goal:"Z2 pace approaching 8:30–9:00/km. Tempo starts bridging gap to 7:30 target.", maf:"~8:30–9:00/km at 132 bpm", weekNums:[9,10,11,12] },
+];
+
+const WEEKS = {
+  1: { phase:1, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#00e5ff", summary:"35 min · HR 125-132 bpm", detail:"Walk immediately when HR > 134. Run/walk as needed. Nasal breathing only. Pace irrelevant — HR is everything." },
+    { day:"WED", type:"Intervals", sub:"Short Sharp 400s", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"6 × 400m", intensity:"ALL OUT — 175–185 bpm target", recovery:"90 sec full walk recovery between each", cooldown:"10 min easy jog", badge:"6 × 400m at 175–185 bpm | 90 sec walk recovery", why:"Short enough to hit true Z5, long enough recovery to actually hit Z5 again next rep. Builds VO2max without gray zone drift." },
+    { day:"FRI", type:"Z2 Optional", color:"#00e5ff", optional:true, summary:"30 min · HR 125-132 bpm", detail:"Only do this if legs feel genuinely fresh. Skip if knees are sore or tired. Same HR rules apply." },
+    { day:"SUN", type:"Z2 Long", color:"#00e5ff", summary:"50 min · HR 125-132 bpm", detail:"7km target at true Z2. Walk breaks as needed. Route: flat as possible. 6:00–6:30 AM to use cooler temps." },
+  ]},
+  2: { phase:1, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#00e5ff", summary:"35 min · HR 125-132 bpm", detail:"Should need slightly fewer walk breaks than Week 1. If not — that's fine too. Don't force it." },
+    { day:"WED", type:"Intervals", sub:"Hill Repeats", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"8 × 30-sec hill sprints", intensity:"ALL OUT uphill — 175–185 bpm", recovery:"Walk back down (90 sec approx). Full recovery.", cooldown:"10 min easy jog", badge:"8 × 30-sec hill sprints | Walk down recovery", why:"Hills force high leg drive without the pounding of flat sprints. Massive running economy gains. Low injury risk vs track. Perfect for early phase." },
+    { day:"FRI", type:"Z2 Optional", color:"#00e5ff", optional:true, summary:"30 min · HR 125-132 bpm", detail:"Optional. Genuine Z2 only." },
+    { day:"SUN", type:"Z2 Long", color:"#00e5ff", summary:"55 min · HR 125-132 bpm", detail:"7km. Walk breaks as needed. Notice if you need fewer breaks than Week 1 — that's your first sign of adaptation." },
+  ]},
+  3: { phase:1, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#00e5ff", summary:"38 min · HR 125-132 bpm", detail:"Should be feeling slightly more comfortable at this HR. Nasal breathing the whole time." },
+    { day:"WED", type:"Intervals", sub:"Fartlek Surges", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"10 × 1-min surges / 2-min easy", intensity:"Surges at 170–180 bpm. Easy sections drop back to 125–132.", recovery:"2 min easy jog (not walk) between surges", cooldown:"10 min easy jog", badge:"10 × (1 min hard / 2 min easy jog)", why:"Fartlek means 'speed play' — unstructured but timed. The 2:1 recovery trains your body to clear lactate while moving. Better race simulation than 400s." },
+    { day:"FRI", type:"Z2 Optional", color:"#00e5ff", optional:true, summary:"30 min · HR 125-132 bpm", detail:"Optional." },
+    { day:"SUN", type:"Z2 Long", color:"#00e5ff", summary:"55 min · HR 125-132 bpm", detail:"7km. Aim for fewer walk breaks than Week 2." },
+  ]},
+  4: { phase:1, mafTest:true, mafLabel:"MAF Test #1", sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#00e5ff", summary:"35 min · HR 125-132 bpm", detail:"Recovery week — slightly shorter. Let the first 3 weeks of adaptation consolidate." },
+    { day:"WED", type:"Intervals", sub:"Easy 400s", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"4 × 400m", intensity:"175+ bpm but slightly lower volume — recovery week", recovery:"2 min full walk", cooldown:"10 min easy jog", badge:"4 × 400m | 2 min walk recovery", why:"Deload week. Reduce volume by ~30% to allow supercompensation — this is when adaptation actually happens." },
+    { day:"FRI", type:"Rest", color:"#2a3040", isRest:true, summary:"Full rest today." },
+    { day:"SUN", type:"MAF TEST + Z2", color:"#ffd60a", benchmark:true, summary:"50 min total · HR 132 bpm", detail:"⚡ BENCHMARK: Run 5km keeping HR at exactly 132 bpm the whole time. Record your pace. This is your Month 1 baseline. Every walk break needed = data, not failure." },
+  ]},
+  5: { phase:2, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#39ff14", summary:"40 min · HR 125-132 bpm", detail:"HR discipline tighter now. Should be able to run longer stretches without walk breaks. Track continuous run time." },
+    { day:"WED", type:"Intervals", sub:"800m Repeats", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"5 × 800m", intensity:"165–175 bpm — slightly lower than 400s but sustained", recovery:"2 min full walk recovery", cooldown:"10 min easy jog", badge:"5 × 800m | 2 min walk recovery", why:"800m is the sweet spot for recreational runners. Long enough to build lactate threshold tolerance, short enough to maintain quality. The bread and butter of speed work." },
+    { day:"FRI", type:"Z2 Optional", color:"#39ff14", optional:true, summary:"35 min · HR 125-132 bpm", detail:"Optional. If doing it, treat it as genuine Z2 — not a 'medium effort' filler run." },
+    { day:"SUN", type:"Z2 Long", color:"#39ff14", summary:"60 min · HR 125-132 bpm", detail:"7.5km target. Same HR discipline. Walk breaks OK but should be less frequent than Phase 1." },
+  ]},
+  6: { phase:2, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#39ff14", summary:"40 min · HR 125-132 bpm", detail:"Consistent. No heroics. Track your walk break frequency — should be declining." },
+    { day:"WED", type:"Intervals", sub:"Pyramid", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"400m / 800m / 1200m / 800m / 400m", intensity:"Each rep at 170–180 bpm", recovery:"90 sec walk after 400s, 2 min walk after 800s, 3 min walk after 1200m", cooldown:"10 min easy jog", badge:"400 / 800 / 1200 / 800 / 400m pyramid | Full walk recovery", why:"Pyramid builds toward longer efforts then descends. Mentally and physiologically varied — teaches your body to run hard when already fatigued. Better race simulation than flat repeats." },
+    { day:"FRI", type:"Z2 Optional", color:"#39ff14", optional:true, summary:"35 min · HR 125-132 bpm", detail:"Optional." },
+    { day:"SUN", type:"Z2 Long", color:"#39ff14", summary:"65 min · HR 125-132 bpm", detail:"7.5–8km. Still flat route preferred. 6:00–6:30 AM." },
+  ]},
+  7: { phase:2, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#39ff14", summary:"42 min · HR 125-132 bpm", detail:"By now you should be noticing you need fewer walk breaks. Your pace at 132 bpm is probably already 30–60 sec faster than Week 1. That's the adaptation." },
+    { day:"WED", type:"Intervals", sub:"Tempo Cruise", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"3 × 8 min at threshold", intensity:"155–165 bpm. Comfortably hard — can say 2–3 words only.", recovery:"3 min easy jog between each", cooldown:"10 min easy jog", badge:"3 × 8 min threshold effort | 3 min easy jog recovery", why:"First proper tempo work introduced at Week 7 when aerobic base has improved enough to handle it. Tempo raises your lactate threshold — meaning Z2 becomes a lower % of your actual capacity." },
+    { day:"FRI", type:"Z2 Optional", color:"#39ff14", optional:true, summary:"35 min · HR 125-132 bpm", detail:"Optional. Legs may be a bit tired after Wednesday tempo." },
+    { day:"SUN", type:"Z2 Long", color:"#39ff14", summary:"70 min · HR 125-132 bpm", detail:"8km. Your pace at this HR should be visibly faster than Week 1. Compare splits." },
+  ]},
+  8: { phase:2, mafTest:true, mafLabel:"MAF Test #2", sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#39ff14", summary:"35 min · HR 125-132 bpm", detail:"Recovery week again. Let the adaptation from weeks 5–7 lock in." },
+    { day:"WED", type:"Intervals", sub:"Light Fartlek", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"8 × 1 min surges / 2 min easy", intensity:"165–175 bpm on surges", recovery:"2 min easy jog", cooldown:"10 min easy jog", badge:"8 × (1 min hard / 2 min easy)", why:"Lighter deload interval session. Keeps the neural stimulus without the volume." },
+    { day:"FRI", type:"Rest", color:"#2a3040", isRest:true, summary:"Full rest today." },
+    { day:"SUN", type:"MAF TEST + Z2", color:"#ffd60a", benchmark:true, summary:"55 min total · HR 132 bpm", detail:"⚡ BENCHMARK #2: Run 5km at exactly 132 bpm. Compare to Week 4 result. You should be 30–60 sec/km faster at the same HR. If not, something is wrong — report back." },
+  ]},
+  9: { phase:3, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#ff6b2b", summary:"45 min · HR 125-132 bpm", detail:"By now you should be running most of this without walk breaks. Your pace should be approaching 9:30–10:00/km at 132 bpm." },
+    { day:"WED", type:"Threshold", sub:"Cruise Intervals", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"4 × 10 min at threshold", intensity:"155–165 bpm. Should feel like a 7/10.", recovery:"2 min easy jog between each", cooldown:"10 min easy jog", badge:"4 × 10 min at 155–165 bpm | 2 min jog recovery", why:"Longer threshold blocks. This directly raises your lactate threshold — the single biggest driver of Z2 pace improvement in recreational runners. When threshold goes up, Z2 pace gets faster." },
+    { day:"FRI", type:"Z2 Optional", color:"#ff6b2b", optional:true, summary:"35-40 min · HR 125-132 bpm", detail:"Optional. Genuine Z2 only." },
+    { day:"SUN", type:"Z2 Long", color:"#ff6b2b", summary:"75 min · HR 125-132 bpm", detail:"8.5km. This is starting to feel like real running. Compare walk break frequency to Week 1." },
+  ]},
+  10: { phase:3, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#ff6b2b", summary:"45 min · HR 125-132 bpm", detail:"Consistent Z2. Should feel genuinely comfortable now. If it still doesn't — you're probably still going too fast." },
+    { day:"WED", type:"Intervals", sub:"1km Repeats", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"5 × 1km", intensity:"165–175 bpm — 10km race effort", recovery:"90 sec full walk between each", cooldown:"10 min easy jog", badge:"5 × 1km at 165–175 bpm | 90 sec walk recovery", why:"1km repeats at 10km effort teach your body to sustain the pace you want to race. Directly relevant to your 10km race goals." },
+    { day:"FRI", type:"Z2 Optional", color:"#ff6b2b", optional:true, summary:"35-40 min · HR 125-132 bpm", detail:"Optional." },
+    { day:"SUN", type:"Z2 Long", color:"#ff6b2b", summary:"80 min · HR 125-132 bpm", detail:"9km. Longest run so far. Keep it honest — HR is still the governor." },
+  ]},
+  11: { phase:3, sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#ff6b2b", summary:"45 min · HR 125-132 bpm", detail:"Peak week. Hold discipline." },
+    { day:"WED", type:"Threshold", sub:"Progression Tempo", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"10 min easy jog", workout:"20 min continuous tempo", intensity:"Start at 155 bpm, aim to finish at 162–165 bpm. Negative split effort.", recovery:"N/A — continuous", cooldown:"10 min easy jog", badge:"20 min continuous at 155–165 bpm (progressive)", why:"Longest sustained threshold work of the plan. By Week 11 your aerobic base can handle this. This session will directly tell you what your 10km race pace capability is." },
+    { day:"FRI", type:"Z2 Optional", color:"#ff6b2b", optional:true, summary:"30 min · HR 125-132 bpm", detail:"Optional — keep it short. Peak week has harder quality work." },
+    { day:"SUN", type:"Z2 Long", color:"#ff6b2b", summary:"85 min · HR 125-132 bpm", detail:"9.5–10km. This should feel manageable. You're now covering 10km at true Z2 — that's a massive shift from Week 1." },
+  ]},
+  12: { phase:3, mafTest:true, mafLabel:"MAF Test #3", sessions:[
+    { day:"TUE", type:"Z2 Easy", color:"#ff6b2b", summary:"35 min · HR 125-132 bpm", detail:"Deload. Easy. Enjoy it." },
+    { day:"WED", type:"Intervals", sub:"Shakeout Strides", color:"#ff3b30", summary:"HR", isInterval:true, warmup:"15 min easy jog", workout:"6 × 100m strides at 8/10 effort", intensity:"Fast but controlled — not all out", recovery:"60 sec walk", cooldown:"10 min easy jog", badge:"6 × 100m strides | 60 sec walk recovery", why:"Deload week — keep legs sharp with very short fast strides. Flush fatigue while maintaining neural speed." },
+    { day:"FRI", type:"Rest", color:"#2a3040", isRest:true, summary:"Full rest before final benchmark." },
+    { day:"SUN", type:"FINAL MAF TEST", color:"#ffd60a", benchmark:true, summary:"50 min total · HR 132 bpm", detail:"⚡ BENCHMARK #3: Run 5km at exactly 132 bpm. Compare to Weeks 4 and 8. Target: 8:30–9:00/km. If you're here, 7:30/km at Z2 is 3–4 months away with continued training." },
+  ]},
+};
+
+// State
+let activePhase = 1;
+let activeWeek = 1;
+let openSession = null; // "weekNum-sessionIdx"
+let completed = {};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('z2-completed');
+    if (saved) completed = JSON.parse(saved);
+    const savedPhase = localStorage.getItem('z2-phase');
+    if (savedPhase) activePhase = parseInt(savedPhase);
+    const savedWeek = localStorage.getItem('z2-week');
+    if (savedWeek) activeWeek = parseInt(savedWeek);
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('z2-completed', JSON.stringify(completed));
+    localStorage.setItem('z2-phase', activePhase);
+    localStorage.setItem('z2-week', activeWeek);
+    document.getElementById('saveStatus').textContent = '✓ Progress saved';
+  } catch(e) {
+    document.getElementById('saveStatus').textContent = '⚠ Could not save';
+  }
+}
+
+function getPhaseColor() {
+  return PHASES[activePhase - 1].color;
+}
+
+function renderPhases() {
+  const el = document.getElementById('phaseSelector');
+  el.innerHTML = PHASES.map(p => `
+    <div class="phase-card ${activePhase === p.id ? 'active' : ''}"
+         style="border-color:${activePhase === p.id ? p.color : '#1e2a3a'}"
+         onclick="selectPhase(${p.id})">
+      <div class="phase-eyebrow" style="color:${activePhase === p.id ? p.color : '#6b8a9a'}">PHASE ${p.id} · ${p.weeks}</div>
+      <div class="phase-name">${p.label}</div>
+      <div class="phase-desc">${p.desc}</div>
+    </div>
+  `).join('');
+}
+
+function renderPhaseGoal() {
+  const p = PHASES[activePhase - 1];
+  document.getElementById('phaseGoal').innerHTML = `
+    <div class="phase-goal-text" style="border-left:3px solid ${p.color};padding-left:10px">
+      <span style="color:${p.color};font-weight:bold">Phase goal: </span>
+      <span>${p.goal}</span>
+    </div>
+    <div class="phase-goal-maf">Expected MAF pace: ${p.maf}</div>
+  `;
+}
+
+function renderWeekTabs() {
+  const phase = PHASES[activePhase - 1];
+  const el = document.getElementById('weekTabs');
+  el.innerHTML = phase.weekNums.map(w => {
+    const wData = WEEKS[w];
+    const isActive = activeWeek === w;
+    const hasMAF = wData && wData.mafTest;
+    return `
+      <div class="week-tab ${isActive ? 'active' : ''}"
+           style="${isActive ? `background:${phase.color};border-color:${phase.color}` : hasMAF ? 'border-color:#ffd60a' : ''}"
+           onclick="selectWeek(${w})">
+        WK ${w}
+        ${hasMAF && !isActive ? '<div class="maf-dot"></div>' : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderWeekHeader() {
+  const wData = WEEKS[activeWeek];
+  let html = `WEEK ${activeWeek} · PHASE ${wData.phase}`;
+  if (wData.mafTest) html += `<span class="maf-badge">⚡ ${wData.mafLabel}</span>`;
+  document.getElementById('weekHeader').innerHTML = html;
+}
+
+function renderProgress() {
+  const wData = WEEKS[activeWeek];
+  const sessions = wData.sessions;
+  const total = sessions.length;
+  const done = sessions.filter((_, i) => completed[`${activeWeek}-${i}`]).length;
+  const pct = total > 0 ? (done / total) * 100 : 0;
+  document.getElementById('progressCount').textContent = `${done}/${total}`;
+  document.getElementById('progressCount').style.color = getPhaseColor();
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressFill').style.background = getPhaseColor();
+}
+
+function renderSessions() {
+  const wData = WEEKS[activeWeek];
+  const phaseColor = getPhaseColor();
+  const el = document.getElementById('sessions');
+
+  el.innerHTML = wData.sessions.map((s, i) => {
+    const key = `${activeWeek}-${i}`;
+    const isDone = !!completed[key];
+    const isOpen = openSession === key;
+
+    // Day badge color
+    let dayBg = s.day === 'WED' ? '#ff3b30' : (s.benchmark ? '#ffd60a' : (s.isRest ? '#2a3040' : phaseColor));
+    let dayTextColor = '#000';
+
+    // Build detail section
+    let detailHtml = '';
+    if (isOpen && !s.isRest) {
+      if (s.isInterval) {
+        detailHtml = `
+          <div class="session-detail">
+            <div class="interval-grid">
+              <span class="ig-label" style="color:#6b8a9a">WARMUP</span><span class="ig-val">${s.warmup}</span>
+              <span class="ig-label" style="color:#ff3b30">WORKOUT</span><span class="ig-val">${s.workout}</span>
+              <span class="ig-label" style="color:#ffd60a">INTENSITY</span><span class="ig-val">${s.intensity}</span>
+              <span class="ig-label" style="color:#2e9fd4">RECOVERY</span><span class="ig-val">${s.recovery}</span>
+              <span class="ig-label" style="color:#6b8a9a">COOLDOWN</span><span class="ig-val">${s.cooldown}</span>
+            </div>
+            <div class="detail-badge">${s.badge}</div>
+            ${s.why ? `<div class="why-box"><div class="why-label">WHY THIS WORKOUT</div><div class="why-text">${s.why}</div></div>` : ''}
+          </div>`;
+      } else {
+        const bg = s.benchmark ? 'rgba(255,214,10,0.08)' : '#0d1520';
+        const border = s.benchmark ? '1px solid rgba(255,214,10,0.3)' : 'none';
+        detailHtml = `<div class="session-detail"><div class="plain-detail" style="background:${bg};border:${border}">${s.detail}</div></div>`;
+      }
+    }
+
+    return `
+      <div class="session-card ${isDone ? 'completed' : ''} ${isOpen ? 'open' : ''}"
+           style="--phase-color:${phaseColor}"
+           onclick="toggleOpen('${key}', ${s.isRest || false})">
+        <div class="session-row">
+          <div class="day-badge" style="background:${dayBg};color:${dayTextColor}">${s.day}</div>
+          <div class="session-info">
+            <div class="session-title">
+              ${s.type}
+              ${s.sub ? `<span class="session-sub">· ${s.sub}</span>` : ''}
+              ${s.optional ? '<span class="optional-badge">OPTIONAL</span>' : ''}
+              ${s.benchmark ? '<span class="benchmark-badge">BENCHMARK</span>' : ''}
+            </div>
+            <div class="session-meta">
+              ${s.summary}
+              ${s.isInterval && !isOpen ? '<span class="hr-tag"> · HR</span>' : ''}
+              ${!isOpen && !s.isRest ? ' · tap for detail' : ''}
+            </div>
+          </div>
+          ${!s.isRest ? `
+          <div class="checkbox ${isDone ? 'checked' : ''}"
+               style="--phase-color:${phaseColor};border-color:${isDone ? phaseColor : '#1e2a3a'};background:${isDone ? phaseColor : 'transparent'}"
+               onclick="event.stopPropagation();toggleDone('${key}')">
+            <span class="checkbox-tick">✓</span>
+          </div>` : ''}
+        </div>
+        ${detailHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function render() {
+  renderPhases();
+  renderPhaseGoal();
+  renderWeekTabs();
+  renderWeekHeader();
+  renderProgress();
+  renderSessions();
+}
+
+function selectPhase(id) {
+  activePhase = id;
+  activeWeek = PHASES[id - 1].weekNums[0];
+  openSession = null;
+  saveState();
+  render();
+}
+
+function selectWeek(w) {
+  activeWeek = w;
+  openSession = null;
+  saveState();
+  render();
+}
+
+function toggleOpen(key, isRest) {
+  if (isRest) return;
+  openSession = openSession === key ? null : key;
+  renderSessions();
+}
+
+function toggleDone(key) {
+  completed[key] = !completed[key];
+  saveState();
+  renderProgress();
+  renderSessions();
+}
+
+// Init
+loadState();
+render();
+</script>
+</body>
+</html>
